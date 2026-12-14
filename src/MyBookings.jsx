@@ -56,7 +56,7 @@ export default function MyBookings({onBookRoom}) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || 'Không thể hủy lịch');
       }
-      setBookings((prev) => prev.filter((item) => item.id !== id));
+      setBookings((prev) => prev.map((item) => (item.id === id ? {...item, status: 'cancelled'} : item)));
       setConfirmingId(null);
     } catch (err) {
       setError(err.message);

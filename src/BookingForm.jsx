@@ -2,20 +2,26 @@ import {useEffect, useState} from 'react';
 
 const empty = {roomId: '1', owner: 'Nam', title: '', date: '2026-12-16', startTime: '09:00', endTime: '10:00'};
 
-export default function BookingForm() {
+export default function BookingForm({roomId: propRoomId}) {
   const [rooms, setRooms] = useState([]);
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState({...empty, roomId: propRoomId || '1'});
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     fetch('/api/rooms').then((response) => response.json()).then(setRooms);
   }, []);
 
+  useEffect(() => {
+    if (propRoomId) {
+      setForm(prev => ({...prev, roomId: propRoomId}));
+    }
+  }, [propRoomId]);
+
   const field = (name) => ({value: form[name], onChange: (event) => setForm({...form, [name]: event.target.value})});
 
   const submit = async (event) => {
     event.preventDefault();
-    const response = await fetch('/api/bookings', {method: 'POST', body: JSON.stringify(form)});
+    const response = await fetch('/api/bookings', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(form)});
     const result = await response.json();
     setMessage(response.ok ? 'Đã đặt phòng' : result.error);
   };
